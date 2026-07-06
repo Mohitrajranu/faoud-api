@@ -1,0 +1,106 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls static %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>{{ title }}</h1>
+    
+    <div class="module" style="background-color: #e7f3ff; border-left: 4px solid #0066cc; padding: 15px; margin: 15px 0;">
+        <h3 style="margin-top: 0; color: #0066cc;">📋 How to Import Keywords</h3>
+        <ol style="margin: 10px 0;">
+            <li>Download the template using <strong>"📊 Export keywords to Excel"</strong> action from Categories or Subcategories</li>
+            <li>Edit the <strong>Keywords</strong> column in Excel (comma-separated values)</li>
+            <li>Do NOT modify ID or Name columns</li>
+            <li>Upload the file below</li>
+        </ol>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="id_file">Select Excel File:</label>
+                <input 
+                    type="file" 
+                    id="id_file"
+                    name="file" 
+                    accept=".xlsx,.xls"
+                    required
+                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 100%; box-sizing: border-box;"
+                />
+                <p class="help" style="margin-top: 5px; color: #666; font-size: 12px;">
+                    ℹ️ Supported formats: .xlsx (Excel 2010+), .xls (Excel 97-2003)
+                </p>
+            </div>
+        </div>
+
+        <div class="submit-row" style="margin-top: 20px;">
+            <input 
+                type="submit" 
+                value="✓ Upload & Import Keywords" 
+                class="button default"
+                style="background-color: #008000; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;"
+            />
+            <a 
+                href="{% url 'admin:product_category_changelist' %}" 
+                class="button"
+                style="background-color: #999; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; margin-left: 10px;"
+            >
+                Cancel
+            </a>
+        </div>
+    </form>
+
+    <div class="module" style="background-color: #fff3cd; border-left: 4px solid #ff6b00; padding: 15px; margin: 30px 0;">
+        <h3 style="margin-top: 0; color: #ff6b00;">⚠️ Important Notes</h3>
+        <ul style="margin: 10px 0;">
+            <li><strong>ID Column:</strong> Do NOT modify - used for record matching</li>
+            <li><strong>Name Column:</strong> For reference only - modifications ignored</li>
+            <li><strong>Keywords Column:</strong> Comma-separated (e.g., "organic, natural, eco-friendly")</li>
+            <li><strong>Empty Keywords:</strong> Will clear keywords for that item</li>
+            <li><strong>All-or-Nothing:</strong> If file has errors, no updates are applied</li>
+        </ul>
+    </div>
+
+    <div class="module" style="background-color: #f0f0f0; padding: 15px; margin: 30px 0;">
+        <h3>📝 Example File Format</h3>
+        <p><strong>Categories Sheet:</strong></p>
+        <table style="border-collapse: collapse; width: 100%;">
+            <tr style="background-color: #4472C4; color: white;">
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ID</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Name</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Keywords</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Skincare</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">organic, natural, moisturizing</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">2</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Makeup</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">vegan, cruelty-free, natural</td>
+            </tr>
+        </table>
+
+        <p style="margin-top: 15px;"><strong>Subcategories Sheet:</strong></p>
+        <table style="border-collapse: collapse; width: 100%;">
+            <tr style="background-color: #4472C4; color: white;">
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">ID</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Subcategory Name</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Category</th>
+                <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Keywords</th>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">1</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Face Cream</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">Skincare</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">hydrating, moisturizer, face</td>
+            </tr>
+        </table>
+    </div>
+</div>
+{% endblock %}

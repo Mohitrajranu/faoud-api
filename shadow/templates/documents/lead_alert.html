@@ -1,0 +1,52 @@
+{% extends "documents/base_email.html" %}
+{% block title %}New Lead Alert{% endblock %}
+{% block header %}New Lead Alert{% endblock %}
+
+{% block preface %}
+<p>
+  A new lead has been submitted via the homepage modal.
+  <span class="badge">Create</span>
+</p>
+{% endblock %}
+
+{% block body %}
+<div>
+  <div class="section-title">Lead Details</div>
+  <table class="kvs">
+    <tr><th>Flow Type</th><td>{{ flow_type|default:"N/A" }}</td></tr>
+    <tr><th>Current Step</th><td>{{ step|default:"N/A" }}</td></tr>
+    <tr><th>Product Category</th><td>{{ product_category|default:"N/A" }}</td></tr>
+    <tr><th>Product Name</th><td>{{ product_name|default:"N/A" }}</td></tr>
+    <tr><th>Quantity</th><td>{{ quantity|default:"N/A" }}</td></tr>
+    <tr><th>Requires Formulation</th><td>{{ requires_formulation|default:"No" }}</td></tr>
+    <tr><th>Timeline</th><td>{{ timeline|default:"N/A" }}</td></tr>
+    <tr><th>Budget</th><td>{{ budget|default:"N/A" }}</td></tr>
+  </table>
+
+  {% if instructions %}
+    <div class="section-title">Special Instructions</div>
+    <div>{{ instructions }}</div>
+  {% endif %}
+
+  <div class="section-title">Factory Details</div>
+  <table class="kvs">
+    <tr><th>Selected Factory</th><td>{{ selected_factory|default:"N/A" }}</td></tr>
+    <tr><th>Factory Title</th><td>{{ factory_title|default:"N/A" }}</td></tr>
+    <tr><th>Factory Items</th><td>{{ factory_items|default:"N/A" }}</td></tr>
+  </table>
+
+  <div class="section-title">Contact Details</div>
+  <table class="kvs">
+    <tr><th>Email</th><td>{{ email|default:"N/A" }}</td></tr>
+    <tr><th>Mobile</th><td>{{ mobile|default:"N/A" }}</td></tr>
+    <tr><th>Company</th><td>{{ company_name|default:"N/A" }}</td></tr>
+    <tr><th>Location</th><td>{{ location|default:"N/A" }}</td></tr>
+  </table>
+
+  <div class="section-title">Submission Metadata</div>
+  <table class="kvs">
+    <tr><th>IP Address</th><td class="mono">{{ ip_address|default:"N/A" }}</td></tr>
+    <tr><th>Client ID</th><td class="mono">{{ client_id|default:"N/A" }}</td></tr>
+  </table>
+</div>
+{% endblock %}

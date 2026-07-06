@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{% endblock %}</title>
+  <style>
+    /* Keep it simple: inline-safe, widely supported */
+    body { margin:0; padding:0; background:#f6f9fc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    .wrapper { width:100%; background:#f6f9fc; padding:24px 0; }
+    .container { width:100%; max-width:640px; margin:0 auto; background:#ffffff; border:1px solid #eaeaea; border-radius:8px; overflow:hidden; }
+    .header { background:#111827; color:#ffffff; padding:16px 24px; }
+    .header h1 { margin:0; font-size:18px; font-weight:600; }
+    .content { padding:24px; color:#111827; font-size:14px; line-height:1.6; }
+    .kvs { width:100%; border-collapse: collapse; margin:12px 0 8px; }
+    .kvs th { text-align:left; font-weight:600; padding:6px 0; color:#374151; font-size:12px; text-transform:uppercase; letter-spacing:.02em; }
+    .kvs td { padding:6px 0; border-top:1px solid #f0f2f5; vertical-align:top; }
+    .section-title { margin:20px 0 8px; font-weight:700; font-size:14px; color:#111827; }
+    .muted { color:#6b7280; }
+    .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#3730a3; border:1px solid #e5e7eb; }
+    .footer { padding:16px 24px; color:#6b7280; font-size:12px; background:#fafafa; border-top:1px solid #f0f2f5; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .divider { height:1px; background:#f0f2f5; margin:16px 0; }
+    .pill { padding:2px 8px; border-radius:999px; background:#f3f4f6; border:1px solid #e5e7eb; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <h1>{% block header %}Notification{% endblock %}</h1>
+      </div>
+      <div class="content">
+        {% block preface %}{% endblock %}
+
+        {% block body %}{% block content %}{% endblock %}{% endblock %}
+
+        <div class="divider"></div>
+        <p class="muted">
+          Sent automatically by Faoud. If this wasn’t expected, please forward to
+          <a href="mailto:support@faoud.com">sales@faoud.com</a>.
+        </p>
+      </div>
+      <div class="footer">
+        <div>© {{ now|default:None|date:"Y" }} Faoud — Factory on Cloud</div>
+        <div class="muted">This email includes both HTML and plain-text parts.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

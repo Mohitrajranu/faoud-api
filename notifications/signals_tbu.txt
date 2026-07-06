@@ -1,0 +1,305 @@
+
+
+# 11. fg_eta
+@receiver(post_save, sender=Manufacturing) #will relate to dispatch
+def fg_eta_notification(sender, instance, created, **kwargs):
+    # Trigger when ETA is set
+    try:
+        if hasattr(instance, 'fg_eta') and instance.fg_eta:  # Adjust as per your model
+            now = timezone.now()
+            context = {
+                'name': get_bo_name(instance.brand_owner),
+                'case_name_bo': get_case_name(instance),
+                'am_name': get_am_name(instance),
+                'eta': str(instance.fg_eta),
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='fg_eta',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in fg_eta_notification] {str(e)}")
+
+
+
+# 13. fg_rtd
+@receiver(post_save, sender=Case) # not in the platform. 
+def fg_ready_to_dispatch_notification(sender, instance, created, **kwargs):
+    # Trigger when goods are ready for dispatch
+    try:
+        if hasattr(instance, 'fg_ready_to_dispatch') and instance.fg_ready_to_dispatch:  # Adjust as per your model
+            now = timezone.now()
+            context = {
+                'name': get_bo_name(instance.brand_owner),
+                'case_name_bo': get_case_name(instance),
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='fg_rtd',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in fg_ready_to_dispatch_notification] {str(e)}")
+
+# 14. fg_dispatched
+@receiver(post_save, sender=Case) # not in the platform. 
+def fg_dispatched_notification(sender, instance, created, **kwargs):
+    # Trigger when goods are dispatched
+    try:
+        if hasattr(instance, 'fg_dispatched') and instance.fg_dispatched:  # Adjust as per your model
+            now = timezone.now()
+            context = {
+                'name': get_bo_name(instance.brand_owner),
+                'case_name_bo': get_case_name(instance),
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='fg_dispatched',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in fg_dispatched_notification] {str(e)}")
+
+# 15. order_delivered
+@receiver(post_save, sender=Case)
+def order_delivered_notification(sender, instance, created, **kwargs):
+    # Trigger when order is delivered
+    try:
+        if hasattr(instance, 'order_delivered') and instance.order_delivered:  # Adjust as per your model
+            now = timezone.now()
+            context = {
+                'name': get_bo_name(instance.brand_owner),
+                'case_name_bo': get_case_name(instance),
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='order_delivered',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in order_delivered_notification] {str(e)}")
+
+# 16. fo_new_req_rcvd (already present in reviewed_case_notification)
+# ...existing code...
+
+# 17. fo_bidrcvd
+# @receiver(post_save, sender=Bid)
+# def fo_bid_received_notification(sender, instance, created, **kwargs):
+#     # Trigger when factory owner submits a bid
+#     try:
+#         if created:
+#             now = timezone.now()
+#             context = {
+#                 'name': get_fo_name(instance.factory.factory_owner),
+#                 'case_name_fo': get_case_name(instance.case),
+#                 'am_name': get_am_name(instance.case),
+#             }
+#             schedule_notification(
+#                 scheduled_time=now,
+#                 channels=['email', 'whatsapp'],
+#                 template_name='fo_bidrcvd',
+#                 context=context,
+#                 users=[instance.factory.factory_owner.user],
+#                 notification_type='operational'
+#             )
+#     except Exception as e:
+#         print(f"[Error in fo_bid_received_notification] {str(e)}")
+
+# 18. fo_bid_accepted
+# @receiver(post_save, sender=Bid)
+# def fo_bid_accepted_notification(sender, instance, created, **kwargs):
+#     # Trigger when bid is accepted
+#     try:
+#         if hasattr(instance, 'status') and instance.status == 'accepted':
+#             now = timezone.now()
+#             context = {
+#                 'name': get_fo_name(instance.factory.factory_owner),
+#                 'case_name_fo': get_case_name(instance.case),
+#                 'am_name': get_am_name(instance.case),
+#             }
+#             schedule_notification(
+#                 scheduled_time=now,
+#                 channels=['email', 'whatsapp'],
+#                 template_name='fo_bid_accepted',
+#                 context=context,
+#                 users=[instance.factory.factory_owner.user],
+#                 notification_type='operational'
+#             )
+#     except Exception as e:
+#         print(f"[Error in fo_bid_accepted_notification] {str(e)}")
+
+# 19. fo_samples_rcvd
+@receiver(post_save, sender=SampleOrder) ## create new recieved button in am's portal , not there in platform. 
+def fo_samples_received_notification(sender, instance, created, **kwargs):
+    # Trigger when samples are received from factory
+    try:
+        if hasattr(instance, 'samples_received') and instance.samples_received:  # Adjust as per your model
+            now = timezone.now()
+            context = {
+                'name': get_fo_name(instance.factory.factory_owner),
+                'case_name_fo': get_case_name(instance.case),
+                'case_id': instance.case.id,
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='fo_samples_rcvd',
+                context=context,
+                users=[instance.factory.factory_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in fo_samples_received_notification] {str(e)}")
+
+# 20. fo_sample_approved
+# @receiver(post_save, sender=SampleOrder)  
+# def fo_sample_approved_notification(sender, instance, created, **kwargs):
+#     # Trigger when sample is approved by brand
+#     try:
+#         if hasattr(instance, 'sample_approved') and instance.sample_approved:  # Adjust as per your model
+#             now = timezone.now()
+#             context = {
+#                 'name': get_fo_name(instance.factory.factory_owner),
+#                 'case_name_fo': get_case_name(instance.case),
+#                 'case_id': instance.case.id,
+#                 'am_name': get_am_name(instance.case),
+#             }
+#             schedule_notification(
+#                 scheduled_time=now,
+#                 channels=['email', 'whatsapp'],
+#                 template_name='fo_sample_approved',
+#                 context=context,
+#                 users=[instance.factory.factory_owner.user],
+#                 notification_type='operational'
+#             )
+#     except Exception as e:
+#         print(f"[Error in fo_sample_approved_notification] {str(e)}")
+
+# 21. fo_sample_reject
+# @receiver(post_save, sender=SampleOrder) # when advance payment is made. or reworked.
+# def fo_sample_reject_notification(sender, instance, created, **kwargs):
+#     # Trigger when sample is rejected by brand 
+#     try:
+#         if hasattr(instance, 'sample_rejected') and instance.sample_rejected:  # Adjust as per your model
+#             now = timezone.now()
+#             context = {
+#                 'name': get_fo_name(instance.factory.factory_owner),
+#                 'case_name_fo': get_case_name(instance.case),
+#                 'case_id': instance.case.id,
+#                 'am_name': get_am_name(instance.case),
+#             }
+#             schedule_notification(
+#                 scheduled_time=now,
+#                 channels=['email', 'whatsapp'],
+#                 template_name='fo_sample_reject',
+#                 context=context,
+#                 users=[instance.factory.factory_owner.user],
+#                 notification_type='operational'
+#             )
+#     except Exception as e:
+#         print(f"[Error in fo_sample_reject_notification] {str(e)}")
+
+# # 22. fo_po_relsd
+# @receiver(post_save, sender=Case) # advance payment is made. fo_kickoff_call is responsible for this as well. 
+
+
+# 23. fo_sample_req (already present in sampleorder_notification)
+# ...existing code...
+
+# 24. fo_dispatch_protocol
+@receiver(post_save, sender=Case)
+def fo_dispatch_protocol_notification(sender, instance, created, **kwargs):
+    # Trigger before dispatch protocol
+    try:
+        if hasattr(instance, 'dispatch_protocol') and instance.dispatch_protocol:  # Adjust as per your model
+            now = timezone.now()
+            # Assuming you have a way to get the relevant factory owner(s)
+            factory_owners = [bid.factory.factory_owner.user for bid in instance.bids.filter(status='accepted')]
+            for fo_user in factory_owners:
+                context = {
+                    'name': get_fo_name(fo_user.factoryowner),
+                    'case_name_fo': get_case_name(instance),
+                    'case_id': instance.id,
+                }
+                schedule_notification(
+                    scheduled_time=now,
+                    channels=['email', 'whatsapp'],
+                    template_name='fo_dispatch_protocol',
+                    context=context,
+                    users=[fo_user],
+                    notification_type='operational'
+                )
+    except Exception as e:
+        print(f"[Error in fo_dispatch_protocol_notification] {str(e)}")
+
+# 25. fo_fg_rcvd
+@receiver(post_save, sender=Case) # order completion
+def fo_fg_received_notification(sender, instance, created, **kwargs):
+    # Trigger when finished goods are received
+    try:
+        if hasattr(instance, 'fg_received') and instance.fg_received:  # Adjust as per your model
+            now = timezone.now()
+            # Assuming you have a way to get the relevant factory owner(s)
+            factory_owners = [bid.factory.factory_owner.user for bid in instance.bids.filter(status='accepted')]
+            for fo_user in factory_owners:
+                context = {
+                    'name': get_fo_name(fo_user.factoryowner),
+                    'case_name_fo': get_case_name(instance),
+                    'case_id': instance.id,
+                }
+                schedule_notification(
+                    scheduled_time=now,
+                    channels=['email', 'whatsapp'],
+                    template_name='fo_fg_rcvd',
+                    context=context,
+                    users=[fo_user],
+                    notification_type='operational'
+                )
+    except Exception as e:
+        print(f"[Error in fo_fg_received_notification] {str(e)}")
+
+# 26. fo_kickoff_call
+@receiver(post_save, sender=PaymentLayer) # This mail will be sent to factory owner when kickoff call is scheduled and factory owner has recieved the order.
+def fo_fg_received_notification(sender, instance, created, **kwargs):
+    # Trigger when kickoff call is scheduled
+    try:
+        if instance.layer_type == 'ADVANCE' and instance.status == 'PAID':  # Adjust as per your model
+            now = timezone.now()
+            order_id = instance.order.order_id if hasattr(instance, 'order') else 'N/A'
+            if order_id:
+            # Assuming you have a way to get the relevant factory owner(s)
+                order = Order.objects.get(order_id=order_id)
+                case = order.case if hasattr(order, 'case') else None
+                if case:
+                    factory_owner = case.factory.factory_owner.user
+                    context = {
+                        'case_name_fo': get_case_name(case),
+                        'case_id': case.id,
+                        'po_link': "",
+                        'schedule_call_link': "",
+                    }
+                    schedule_notification(
+                        scheduled_time=now,
+                        channels=['email', 'whatsapp'],
+                        template_name='fo_kickoff_call',
+                        context=context,
+                        users=[factory_owner],
+                        notification_type='operational'
+                    )
+    except Exception as e:
+        print(f"[Error in fo_kickoff_call_notification] {str(e)}")
+
+

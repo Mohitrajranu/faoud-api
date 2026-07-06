@@ -1,0 +1,10 @@
+A new message was submitted on the Contact Us page.
+
+[Message]
+{{ message|default:"(no message provided)" }}
+
+[From]
+Name     : {{ name|default:"N/A" }}
+Email    : {{ email|default:"N/A" }}
+Phone    : {{ phone|default:"N/A" }}
+Company  : {{ company|default:"N/A" }}

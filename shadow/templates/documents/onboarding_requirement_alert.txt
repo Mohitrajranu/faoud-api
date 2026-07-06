@@ -1,0 +1,31 @@
+Onboarding Requirement Alert
+
+{% if requirements_entries_count and requirements_entries_count|add:0 > 1 %}Requirements history ({{ requirements_entries_count }} entries):
+{% for entry in requirements_history %}+ {{ entry.product_name|default:"(No product name)" }}{% if entry.product_category %} — {{ entry.product_category }}{% endif %}{% if entry.quantity %} — qty {{ entry.quantity }}{% endif %}{% if entry.timeline %} — {{ entry.timeline }}{% endif %}
+{% endfor %}
+{% endif %}
+
+Latest saved onboarding details:
+- Flow type: {{ flow_type }}
+- Current step: {{ step }}
+- Product category: {{ product_category }}
+- Product name: {{ product_name }}
+- Quantity: {{ quantity }}
+- Timeline: {{ timeline }}
+- Budget: {{ budget }}
+- Requires formulation: {{ requires_formulation }}
+- Instructions: {{ instructions }}
+- Selected factory: {{ selected_factory }}
+- Factory title: {{ factory_title }}
+- Factory items: {{ factory_items }}
+- Company name: {{ company_name }}
+- Location: {{ location }}
+- Email: {{ email }}
+- Mobile: {{ mobile }}
+- Client ID: {{ client_id }}
+- Origination source: {{ origination_source }}
+- Saved at: {{ onboarding.created_at }}
+
+{% if attachments %}Attachments:
+{% for attachment in attachments %}- {{ attachment.name }}{% if attachment.kind %} ({{ attachment.kind }}){% endif %}
+{% endfor %}{% endif %}

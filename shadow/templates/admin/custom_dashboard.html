@@ -1,0 +1,826 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Refined Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Bootstrap 5, Font Awesome, and Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+  :root {
+    --primary-color: #0d6efd;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --info-color: #17a2b8;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --light-color: #f8f9fa;
+    --dark-color: #343a40;
+    --transition-speed: 0.3s;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #eef2f7 100%);
+    color: var(--dark-color);
+  }
+
+  .dashboard-container {
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Dashboard Header */
+  .dashboard-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem 0;
+  }
+
+  .dashboard-title {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+  }
+
+  /* Cards & Boxes */
+  .card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+
+  .filter-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  /* KPI Boxes */
+  .kpis-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .kpi-box {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-speed);
+  }
+
+  .kpi-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  }
+
+  .kpi-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-color);
+    opacity: 0.7;
+  }
+
+  .kpi-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--secondary-color);
+    margin-bottom: 0.5rem;
+  }
+
+  .kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+    line-height: 1;
+  }
+
+  .kpi-icon {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 2rem;
+    opacity: 0.1;
+    color: var(--primary-color);
+  }
+
+  /* Charts Section */
+  .chart-section {
+    background: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+
+  .chart-section h3 {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 400px;
+    margin: 2rem 0;
+  }
+
+  /* Accordion Styling */
+  .accordion-item {
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .accordion-button {
+    padding: 1.25rem;
+    font-weight: 600;
+    background: var(--light-color);
+    transition: all var(--transition-speed);
+  }
+
+  .accordion-button:not(.collapsed) {
+    background: var(--primary-color);
+    color: white;
+  }
+
+  .accordion-button:focus {
+    box-shadow: none;
+    border-color: rgba(13, 110, 253, 0.25);
+  }
+
+  /* Factory Count Badge */
+  .factory-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: white;
+    background: var(--primary-color);
+    border-radius: 2rem;
+    margin-left: 0.75rem;
+    transition: all var(--transition-speed);
+  }
+
+  .accordion-button:not(.collapsed) .factory-count {
+    background: white;
+    color: var(--primary-color);
+  }
+
+  /* List Styling */
+  .subcategory-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .subcategory-item {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    transition: background var(--transition-speed);
+  }
+
+  .subcategory-item:last-child {
+    border-bottom: none;
+  }
+
+  .subcategory-item:hover {
+    background: var(--light-color);
+  }
+
+  .factory-list {
+    margin: 0.75rem 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .factory-item {
+    padding: 0.5rem 0;
+    color: var(--secondary-color);
+    transition: all var(--transition-speed);
+  }
+
+  .factory-item:hover {
+    color: var(--primary-color);
+    transform: translateX(5px);
+  }
+
+  .factory-item i {
+    margin-right: 0.5rem;
+    color: var(--primary-color);
+  }
+
+  /* Loading Animation */
+  .loading-spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid rgba(0,0,0,0.1);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 1s ease-in-out infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .dashboard-container {
+      padding: 1rem;
+    }
+
+    .dashboard-title {
+      font-size: 2rem;
+    }
+
+    .kpis-row {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .chart-container {
+      height: 300px;
+    }
+
+    .filter-card {
+      padding: 1.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .kpi-box {
+      padding: 1rem;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+    }
+
+    .chart-container {
+      height: 250px;
+    }
+  }
+</style>
+
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Refined Admin Dashboard</h1>
+  </div>
+
+  <!-- Filter Form Card -->
+  <div class="filter-card">
+    <h5 class="mb-4">Filter Dashboard Data</h5>
+    <form method="get" class="row g-4">
+      <div class="col-md-3">
+        <label for="start_date" class="form-label">Start Date</label>
+        <input type="date" name="start_date" id="start_date" value="{{ start_date }}" class="form-control">
+        <small class="text-muted">Defaults to 4 days ago.</small>
+      </div>
+      <div class="col-md-3">
+        <label for="end_date" class="form-label">End Date</label>
+        <input type="date" name="end_date" id="end_date" value="{{ end_date }}" class="form-control">
+        <small class="text-muted">Defaults to today's date.</small>
+      </div>
+      <div class="col-md-3">
+        <label for="brandowner_id" class="form-label">Brand Owner</label>
+        <select name="brandowner_id" id="brandowner_id" class="form-select">
+          <option value="">-- All --</option>
+          {% for bo in all_brandowners %}
+            <option value="{{ bo.id }}" {% if selected_brandowner and bo.id == selected_brandowner.id %}selected{% endif %}>
+              {{ bo.name }}
+            </option>
+          {% endfor %}
+        </select>
+        <small class="text-muted">Narrow results to a specific Brand Owner.</small>
+      </div>
+      <div class="col-md-3">
+        <label for="case_id" class="form-label">Case</label>
+        <select name="case_id" id="case_id" class="form-select">
+          <option value="">-- All --</option>
+          {% for c in all_cases %}
+            <option value="{{ c.id }}" {% if selected_case and c.id == selected_case.id %}selected{% endif %}>
+              Case {{ c.id }} - {{ c.name }}
+            </option>
+          {% endfor %}
+        </select>
+        <small class="text-muted">Pick one Case to view details.</small>
+      </div>
+      <div class="col-12 text-end">
+        <button class="btn btn-primary">
+          <i class="fas fa-search"></i> Apply Filters
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- KPIs Row -->
+  <div class="kpis-row">
+    <div class="kpi-box">
+      <i class="fas fa-user-friends kpi-icon"></i>
+      <h5 class="kpi-title">BrandOwners Added</h5>
+      <p class="kpi-value">{{ brandowners_added }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-tags kpi-icon"></i>
+      <h5 class="kpi-title">Brands Added</h5>
+      <p class="kpi-value">{{ brands_added }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-industry kpi-icon"></i>
+      <h5 class="kpi-title">Factories Added</h5>
+      <p class="kpi-value">{{ factories_added }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-clipboard-list kpi-icon"></i>
+      <h5 class="kpi-title">Cases Added</h5>
+      <p class="kpi-value">{{ cases_added }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-handshake kpi-icon"></i>
+      <h5 class="kpi-title">Bids Added</h5>
+      <p class="kpi-value">{{ bids_added }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-box-open kpi-icon"></i>
+      <h5 class="kpi-title">Sample Orders</h5>
+      <p class="kpi-value">{{ sample_orders_count }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-shopping-cart kpi-icon"></i>
+      <h5 class="kpi-title">Orders</h5>
+      <p class="kpi-value">{{ case_dispatched }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-wallet kpi-icon"></i>
+      <h5 class="kpi-title">Total Paid</h5>
+      <p class="kpi-value">₹{{ total_paid|floatformat:2 }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-sort-numeric-down kpi-icon"></i>
+      <h5 class="kpi-title">Units Req. Raised</h5>
+      <p class="kpi-value">{{ units_requirement_raised }}</p>
+    </div>
+    <div class="kpi-box">
+      <i class="fas fa-sort-amount-up kpi-icon"></i>
+      <h5 class="kpi-title">Units Ordered</h5>
+      <p class="kpi-value">{{ units_ordered }}</p>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-section">
+
+    <!-- 1) Quantity vs Time (Line Chart) -->
+    <h3>Quantity vs Time</h3>
+    <p class="small text-muted">This line chart compares the daily units requirement raised vs. units ordered to show demand trends.</p>
+    <div class="chart-container">
+      <canvas id="quantityTimeChart"></canvas>
+    </div>
+
+    <!-- 2) Ordered vs Factory Selected (Bar Chart) -->
+    <h3>Ordered vs Factory Selected</h3>
+    <p class="small text-muted">This bar chart shows how many orders are placed compared to those already assigned to a factory.</p>
+    <div class="chart-container">
+      <canvas id="orderedFactoryChart"></canvas
+    </div>
+
+    <!-- 3) Dispatched vs Ordered (Bar Chart) -->
+    <h3>Dispatched vs Ordered</h3>
+    <p class="small text-muted">This bar chart compares the quantity of dispatched orders to the overall orders made.</p>
+    <div class="chart-container">
+      <canvas id="dispatchedOrderedChart"></canvas>
+    </div>
+
+    <!-- 4) Dispatched vs Factory Selected (Bar Chart) -->
+    <h3>Dispatched vs Factory Selected</h3>
+    <p class="small text-muted">This bar chart helps you see how many of the total dispatched cases had a factory assigned.</p>
+    <div class="chart-container">
+      <canvas id="dispatchedFactoryChart"></canvas>
+    </div>
+
+    <!-- 5) Bids Status Comparison (Grouped Bar Chart) -->
+    <h3>Bids Status Comparison</h3>
+    <p class="small text-muted">This chart breaks down the bids by their respective statuses (In Review, Sample Ordered, Accepted).</p>
+    <div class="chart-container">
+      <canvas id="bidsStatusChart"></canvas>
+    </div>
+
+    <!-- 6) Factory Orders: Available vs Bid For (Bar Chart) -->
+    <h3>Factory Orders: Available vs Bid For</h3>
+    <p class="small text-muted">This bar chart contrasts how many orders are open to factories versus how many got bids.</p>
+    <div class="chart-container">
+      <canvas id="factoryOrdersChart"></canvas>
+    </div>
+
+    <!-- 7) Factory Bids: Raised vs Accepted vs Rejected (Grouped Bar Chart) -->
+    <h3>Factory Bids: Raised vs Accepted vs Rejected</h3>
+    <p class="small text-muted">This chart highlights the total factory bids raised, and their acceptance or rejection counts.</p>
+    <div class="chart-container">
+      <canvas id="factoryBidsChart"></canvas>
+    </div>
+
+    <!-- 8) Cases Bids Graph -->
+    <h3>Cases Bids Graph</h3>
+    <p class="small text-muted">This bar chart shows the number of bids per case, sorted by creation date. Click a bar to jump to case details.</p>
+    <div class="chart-container">
+      <canvas id="casesBidsChart"></canvas>
+    </div>
+
+    <!-- 9) Subcategory vs Factories & Category vs Factories (Bar Charts) -->
+    <h3>Subcategory vs Factories</h3>
+    <p class="small text-muted">Number of factories associated with each subcategory.</p>
+    <div class="chart-container">
+      <canvas id="subcategoryFactoriesChart"></canvas>
+    </div>
+    <h3>Category vs Factories</h3>
+    <p class="small text-muted">Number of factories associated with each category.</p>
+    <div class="chart-container">
+      <canvas id="categoryFactoriesChart"></canvas>
+    </div>
+
+    <!-- Expandable/Collapsible List: Category > Subcategory > Factories -->
+    <h3>Categories, Subcategories & Associated Factories</h3>
+    <div class="accordion" id="categoryAccordion">
+      {% for cat in all_categories %}
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingCat{{ cat.id }}">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#collapseCat{{ cat.id }}" aria-expanded="false"
+                    aria-controls="collapseCat{{ cat.id }}">
+              {{ cat.name }}
+              <span class="factory-count ms-2">{{ cat.factoriesCategory.count }} factories</span>
+            </button>
+          </h2>
+          <div id="collapseCat{{ cat.id }}" class="accordion-collapse collapse"
+               aria-labelledby="headingCat{{ cat.id }}" data-bs-parent="#categoryAccordion">
+            <div class="accordion-body">
+              <div class="accordion" id="subcatAccordion{{ cat.id }}">
+                {% for sub in cat.subcategories.all %}
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingSub{{ sub.id }}">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                              data-bs-target="#collapseSub{{ sub.id }}" aria-expanded="false"
+                              aria-controls="collapseSub{{ sub.id }}">
+                        {{ sub.name }}
+                        <span class="factory-count ms-2">{{ sub.factories.count }} factories</span>
+                      </button>
+                    </h2>
+                    <div id="collapseSub{{ sub.id }}" class="accordion-collapse collapse"
+                         aria-labelledby="headingSub{{ sub.id }}" data-bs-parent="#subcatAccordion{{ cat.id }}">
+                      <div class="accordion-body">
+                        <ul class="factory-list">
+                          {% for factory in sub.factories.all %}
+                            <li class="factory-item">
+                              <i class="fas fa-industry me-2"></i>{{ factory.name }}
+                            </li>
+                          {% empty %}
+                            <li class="factory-item text-muted">
+                              <i class="fas fa-info-circle me-2"></i>No factories associated
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                {% empty %}
+                  <div class="accordion-item">
+                    <div class="accordion-body text-muted">
+                      <i class="fas fa-exclamation-circle me-2"></i>No subcategories found
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle me-2"></i>No categories found
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+<!-- Scripts: Bootstrap and Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.2.1/dist/chart.umd.min.js"></script>
+
+<script>
+  // Chart.js Global Configuration
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 13;
+  Chart.defaults.color = '#6c757d';
+  Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(0,0,0,0.8)';
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 6;
+  Chart.defaults.plugins.tooltip.titleFont.size = 14;
+  Chart.defaults.plugins.tooltip.titleFont.weight = '600';
+
+  const chartConfig = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: {
+          padding: 20,
+          usePointStyle: true,
+          pointStyle: 'circle'
+        }
+      }
+    },
+    animation: {
+      duration: 2000,
+      easing: 'easeInOutQuart'
+    }
+  };
+
+  // 1) Quantity vs Time (Line Chart)
+  (function() {
+    const ctx = document.getElementById('quantityTimeChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: {{ dates_list|safe }},
+        datasets: [
+          {
+            label: 'Units Requirement Raised',
+            data: {{ daily_units_requirement|safe }},
+            borderColor: '#0d6efd',
+            backgroundColor: 'rgba(13,110,253,0.2)',
+            fill: true,
+            tension: 0.3
+          },
+          {
+            label: 'Units Ordered',
+            data: {{ daily_units_ordered|safe }},
+            borderColor: '#28a745',
+            backgroundColor: 'rgba(40,167,69,0.2)',
+            fill: true,
+            tension: 0.3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: { display: false }
+        },
+        scales: {
+          x: { title: { display: true, text: 'Date' } },
+          y: { beginAtZero: true, title: { display: true, text: 'Units' } }
+        }
+      }
+    });
+  })();
+
+  // 2) Ordered vs Factory Selected (Bar Chart)
+  (function() {
+    const ctx = document.getElementById('orderedFactoryChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Ordered', 'Factory Selected'],
+        datasets: [{
+          label: 'Count',
+          data: [{{ orders_count }}, {{ factory_selected }}],
+          backgroundColor: ['#ffc107', '#17a2b8']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Count' } }
+        }
+      }
+    });
+  })();
+
+  // 3) Dispatched vs Ordered (Bar Chart)
+  (function() {
+    const ctx = document.getElementById('dispatchedOrderedChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Dispatched', 'Ordered'],
+        datasets: [{
+          label: 'Count',
+          data: [{{ case_dispatched }}, {{ orders_count }}],
+          backgroundColor: ['#6f42c1', '#ffc107']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Count' } }
+        }
+      }
+    });
+  })();
+
+  // 4) Dispatched vs Factory Selected (Bar Chart)
+  (function() {
+    const ctx = document.getElementById('dispatchedFactoryChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Dispatched', 'Factory Selected'],
+        datasets: [{
+          label: 'Count',
+          data: [{{ case_dispatched }}, {{ factory_selected }}],
+          backgroundColor: ['#6f42c1', '#17a2b8']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Count' } }
+        }
+      }
+    });
+  })();
+
+  // 5) Bids Status Comparison (Grouped Bar Chart)
+  (function() {
+    const ctx = document.getElementById('bidsStatusChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['In Review', 'Sample Ordered', 'Accepted'],
+        datasets: [{
+          label: 'Bids Count',
+          data: [{{ bids_in_review }}, {{ bid_sample_ordered }}, {{ bid_accepted }}],
+          backgroundColor: ['#fd7e14', '#20c997', '#28a745']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Count' } }
+        }
+      }
+    });
+  })();
+
+  // 6) Factory Orders: Available vs Bid For (Bar Chart)
+  (function() {
+    const ctx = document.getElementById('factoryOrdersChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Available', 'Bid For'],
+        datasets: [{
+          label: 'Orders Count',
+          data: [{{ factory_orders_available }}, {{ orders_they_bid_for }}],
+          backgroundColor: ['#dc3545', '#007bff']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Count' } }
+        }
+      }
+    });
+  })();
+
+  // 7) Factory Bids: Raised vs Accepted vs Rejected (Grouped Bar Chart)
+  (function() {
+    const ctx = document.getElementById('factoryBidsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Raised', 'Accepted', 'Rejected'],
+        datasets: [{
+          label: 'Bids Count',
+          data: [{{ bids_raised }}, {{ bids_accepted }}, {{ bids_rejected }}],
+          backgroundColor: ['#6c757d', '#28a745', '#dc3545']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Count' } }
+        }
+      }
+    });
+  })();
+
+  // 8) Cases Bids Graph
+  (function() {
+    const casesBidsData = {{ cases_bids_data|safe }};
+    const casesLabels = casesBidsData.map(item => "Case " + item.id);
+    const casesData   = casesBidsData.map(item => item.bid_count);
+
+    const ctx = document.getElementById('casesBidsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: casesLabels,
+        datasets: [{
+          label: 'No. of Bids',
+          data: casesData,
+          backgroundColor: '#17a2b8'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Bids Count' } }
+        },
+        onClick: (event, elements) => {
+          if (elements.length) {
+            const index = elements[0].index;
+            const caseId = casesBidsData[index].id;
+            // Redirect to the case details page in admin
+            window.location.href = `/admin/case/case/${caseId}/change`;
+          }
+        }
+      }
+    });
+  })();
+
+  // 9) Subcategory vs Factories (Bar Chart)
+  (function() {
+    const ctx = document.getElementById('subcategoryFactoriesChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: {{ subcategory_names|safe }},
+        datasets: [{
+          label: 'Factories Count',
+          data: {{ subcategory_factories_count|safe }},
+          backgroundColor: '#0d6efd'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Factories Count' } }
+        }
+      }
+    });
+  })();
+  // 10) Category vs Factories (Bar Chart)
+  (function() {
+    const ctx = document.getElementById('categoryFactoriesChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: {{ category_names|safe }},
+        datasets: [{
+          label: 'Factories Count',
+          data: {{ category_factories_count|safe }},
+          backgroundColor: '#28a745'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: 'Factories Count' } }
+        }
+      }
+    });
+  })();
+</script>
+{% endblock %}

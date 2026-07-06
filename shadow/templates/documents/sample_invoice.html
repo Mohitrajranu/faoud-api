@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sample Order Invoice</title>
+    {% load static %}
+    <style>
+        body { font-family: Helvetica, sans-serif; font-size: 12px; margin: 30px; }
+        h1 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+        th { background: #f2f2f2; }
+        .totals { text-align: right; }
+        .logo { display: block; margin: 0 auto; max-width: 150px; }
+        .address-section { margin-bottom: 20px; }
+        .bank-details { margin-top: 30px; border-top: 1px solid #ccc; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <!-- Logo -->
+    <img style="height: 100px;" src="https://www.faoud.com/assets/logo.png" alt="Company Logo" class="logo">
+
+    <h1>Sample Order Invoice</h1>
+
+    <!-- From Section -->
+    <div class="address-section">
+        <h3>From:</h3>
+        <p>
+            Faoud Pvt. Ltd.<br>
+            Turbhe Industrial, Navi Mumbai<br>
+            Maharashtra - 400076<br>
+            GSTIN: 29AABCU9603R1ZP
+        </p>
+    </div>
+
+    <!-- Ship To Section -->
+    <div class="address-section">
+        <h3>Ship To:</h3>
+        <p>
+            {{ buyer.name }}<br>
+            {{ shipping_address }}
+        </p>
+    </div>
+
+    <!-- Bill To Section -->
+    <div class="address-section">
+        <h3>Bill To:</h3>
+        <p>
+            {{ buyer.name }}<br>
+            {{ billing_address }}
+        </p>
+    </div>
+
+    <!-- Invoice Details -->
+    <p><strong>Invoice No:</strong> {{ invoice_number }}<br>
+    <strong>Invoice Date:</strong> {{ invoice_date }}</p>
+
+    <!-- Products Table -->
+    <table>
+        <tr>
+            <th>Product Name</th>
+            <th>Qty</th>
+            <th>Cost</th>
+            <th>Transport/Shipping</th>
+            <th>Total</th>
+        </tr>
+        <tr>
+            <td>{{ product_name }}</td>
+            <td>1 pcs</td>
+            <td>{{ cost }} INR</td>
+            <td>{{ shipping_cost }} INR</td>
+            <td>{{ total_amount }} INR</td>
+        </tr>
+    </table>
+
+    <!-- Bank Details -->
+    <div class="bank-details">
+        <h3>Bank Account Details:</h3>
+        <p>
+            <strong>Account Name:</strong> Faoud Pvt. Ltd.<br>
+            <strong>Bank Name:</strong> HDFC Bank<br>
+            <strong>Account Number:</strong> 50200012345678<br>
+            <strong>IFSC Code:</strong> HDFC0001234<br>
+            <strong>Branch:</strong> Turbhe, Navi Mumbai
+        </p>
+    </div>
+
+    <p>Note: This is a sample order invoice. Payment terms and conditions apply.</p>
+</body>
+</html>

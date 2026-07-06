@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <body>
+    <h2>Contact Us – New Message</h2>
+
+    <h3>Message</h3>
+    <pre style="white-space:pre-wrap">{{ message|default:"(no message provided)" }}</pre>
+
+    <h3>From</h3>
+    <table cellpadding="4" cellspacing="0" border="0">
+      <tr><td><strong>Name</strong></td><td>{{ name|default:"N/A" }}</td></tr>
+      <tr><td><strong>Email</strong></td><td>{{ email|default:"N/A" }}</td></tr>
+      <tr><td><strong>Phone</strong></td><td>{{ phone|default:"N/A" }}</td></tr>
+      <tr><td><strong>Company</strong></td><td>{{ company|default:"N/A" }}</td></tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "documents/base_email.html" %}
+{% block title %}Signup Alert{% endblock %}
+{% block header %}Signup Alert{% endblock %}
+{% block body %}
+<p>A new {{ role_label|lower }} account has been created on Faoud.</p>
+
+<div class="section-title">Signup Details</div>
+<ul>
+  <li><strong>Role:</strong> {{ role_label }}</li>
+  <li><strong>Name:</strong> {{ profile_name }}</li>
+  <li><strong>Username:</strong> {{ username }}</li>
+  <li><strong>Contact email:</strong> {{ contact_email }}</li>
+  <li><strong>Contact phone:</strong> {{ contact_phone }}</li>
+  <li><strong>Email verified:</strong> {{ email_verified }}</li>
+  <li><strong>Created at:</strong> {{ created_at }}</li>
+</ul>
+{% endblock %}

@@ -1,0 +1,33 @@
+New Lead Alert [Create]
+
+Lead Details
+------------
+Flow Type: {{ flow_type|default:"N/A" }}
+Current Step: {{ step|default:"N/A" }}
+Product Category: {{ product_category|default:"N/A" }}
+Product Name: {{ product_name|default:"N/A" }}
+Quantity: {{ quantity|default:"N/A" }}
+Requires Formulation: {{ requires_formulation|default:"No" }}
+Timeline: {{ timeline|default:"N/A" }}
+Budget: {{ budget|default:"N/A" }}
+
+Special Instructions:
+{{ instructions|default:"None" }}
+
+Factory Details
+---------------
+Selected Factory: {{ selected_factory|default:"N/A" }}
+Factory Title: {{ factory_title|default:"N/A" }}
+Factory Items: {{ factory_items|default:"N/A" }}
+
+Contact Details
+---------------
+Email: {{ email|default:"N/A" }}
+Mobile: {{ mobile|default:"N/A" }}
+Company: {{ company_name|default:"N/A" }}
+Location: {{ location|default:"N/A" }}
+
+Submission Metadata
+-------------------
+IP Address: {{ ip_address|default:"N/A" }}
+Client ID: {{ client_id|default:"N/A" }}

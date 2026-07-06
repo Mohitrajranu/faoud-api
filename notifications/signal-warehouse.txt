@@ -1,0 +1,504 @@
+
+
+@receiver(post_save, sender=ProgressStage) #running
+def reviewed_case_notification(sender, instance, created, **kwargs):
+    """
+    When a case is reviewed (i.e. ProgressStage is saved), notify the brand owner and interested factory owners.
+    """
+    try:
+        now = timezone.now()
+        case = Case.objects.get(id = instance.case.id)
+        product = getattr(case, 'product', "your product")
+        product = product.name if product and product.name is None else "your product"
+        # Notify brand owner immediately
+        scheduled_time = now + timedelta(minutes=0.2)
+        context = {
+            'case_name' : case.name if case.name else "Your Requirement",
+            'am_name': case.am.name if case.am.name else "Rutuja Fake",
+            'bids_link': 'google.com',
+            'am_phone': "+919999999999",
+            'whatsapp_params': {}
+        }
+        if instance.stage.name == 'Reviewed':
+            schedule_notification(
+                scheduled_time=scheduled_time,
+                channels=['email','whatsapp'],
+                template_name='bo_case_reviewed',
+                context=context, # needs to be updated
+                users=[case.brand_owner.user],
+                notification_type='operational'
+            )
+
+        # Notify interested factory owners (with a 1-minute delay)
+        factory_owner_users = get_interested_factory_owner_users(case)    #error
+        if factory_owner_users  and instance.stage.name == 'Reviewed':
+            scheduled_time = now + timedelta(minutes=0.2)
+            context = {
+                'case_name_fo': case.name if case.name else "Brand's Requirement",
+                'am_name': case.am.name if case.am.name else "Rutuja Fake",
+                'to_bid_link': 'google.com',
+                'am_phone': "+919999999999",
+                'whatsapp_params': { }
+            }
+            schedule_notification(
+                scheduled_time=scheduled_time,
+                channels=['email','whatsapp'],
+                template_name='fo_new_req_rcvd',
+                context=context, # needs to be updated
+                users=factory_owner_users,
+                notification_type='operational'
+            )
+        elif instance.stage.name == 'Reviewed':
+            # Fallback to account managers if no interested factory owners
+            account_manager_users = [am.user for am in case.am.all()] if hasattr(case, 'am') else []
+            message = (
+                    f"A new requirement suitable for factories has been posted, but no factory in the "
+                    f"category ({case.product.category}) is registered on Faoud. Please "
+                    f"<a href='https://faoud.com/login'>log in</a> to register."
+                )
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email','whatsapp'],
+                template_name='default_body_email',
+                context={'message': message, 'subject': 'No Factories Found for a case'},
+                users=account_manager_users,
+                notification_type='operational'
+            )
+            Alert.objects.create(
+            case=case, 
+            message="A new requirement suitable for factories has been posted, but no factory in the category is registered on Faoud."
+        )
+    except Exception as e:
+        print(f"[Error in reviewed_case_notification] {str(e)}")
+
+
+@receiver(post_save, sender=Bid)
+def bid_field_changed_notification(sender, instance, created, **kwargs):
+    """
+    When a Bid is updated or created, notify the appropriate parties.
+    """
+    case = instance.case
+    bo_id = case.brand_owner.id
+    case = Case.objects.get(id=case.id)
+    bid = Bid.objects.get(id=instance.id)
+    try:
+        now = timezone.now()
+        # Check if tag has changed and status is 'in_review'
+        if instance.tag and instance.status == 'in_review':
+            # Notify brand owner if the bid's tag (or a specific field) indicates a change
+            case = instance.case
+            bo_id = case.brand_owner.id
+            case = Case.objects.get(id=case.id)
+            bid = Bid.objects.get(id=instance.id)
+            factory = bid.factory
+            # trim the address to get a short location from the end of the address, if no comma, display "Details in Dashboard"
+            factory_short_location = factory.address.split(',')[-1].strip() if ',' in factory.address else "Details in Dashboard"
+            brand_owner = BrandOwner.objects.get(id=bo_id)
+            if instance.tag:  # Replace with an appropriate condition if needed
+                context= {
+                    'case_name_bo': case.name if case.name else "Your Requirement",
+                    'contact_am_link' : "",
+                    'compare_bids_link' :"",
+                    'whatsapp_params': { },
+                    'factory_location':factory_short_location,
+                    'case_id': case.id,
+                    'price_per_unit': instance.quote_bo if instance.quote_bo else "N/A",
+                    'moq':factory.capacity if factory.capacity else "N/A",
+                    'bid_eta': instance.eta if instance.eta else "N/A"
+                }
+                schedule_notification(
+                    scheduled_time=now,
+                    channels=['email','whatsapp'],
+                    template_name='bo_bid_rcvd',
+                    context=context,
+                    users=[brand_owner.user],
+                    notification_type='operational'
+                )
+
+        # If newly created
+        if created:
+            case_id = instance.case.id
+            case = Case.objects.get(id=case_id)
+            account_manager_users = [am.user for am in case.am.all()] if hasattr(case, 'am') else []
+            if account_manager_users:
+                message = f"A factory owner has added a bid, here are the details: {instance}, case: {case.id}"
+                schedule_notification(
+                    scheduled_time=now,
+                    channels=['email'],
+                    template_name='default_body_email',
+                    context={'message': message, 'subject': 'New Bid Added'},
+                    users=account_manager_users,
+                    notification_type='operational'
+                )
+            Alert.objects.create(
+            case=case, 
+            message="A factory owner has added a bid, here are the details: {instance}"
+
+
+            
+        )
+            if instance.status == 'in_review':
+                context={
+                    'product_name': case.product.name if case.product and case.product.name else "Details in Dashboard",
+                    'am_name': get_am_name(instance.case),
+                    'contact_am_link': "",
+                    'track_bid_link': "",
+                }
+                schedule_notification(
+                    scheduled_time=now,
+                    channels=['email'],
+                    template_name='fo_bidrcvd',
+                    context=context,
+                    users=[instance.factory.factory_owner.user],
+                    notification_type='operational'
+                )
+
+        # If bid has gotten rejected
+        if instance.status == 'rejected' and instance.tag:
+            message = f"Your bid status has changed to {instance.status}, login to see the details."
+            context= {
+                    'factory_owner_name': get_fo_name(instance.factory.factory_owner),
+                    'product_name': case.product.name if case.product and case.product.name else "Details in Dashboard",
+                    'contact_support_link' : "",
+                    'dashboard_link' :"",
+                    'whatsapp_params': { },
+                    'case_id': case.id,
+                    'new_projects_link': '',
+                }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email'],
+                template_name='fo_bid_rejected',
+                context=context,
+                users=[instance.factory.factory_owner.user],
+                notification_type='operational'
+            )
+        #When bid is live
+        if instance.status == 'in_review' and instance.tag:
+            message = f"Your bid status has changed to {instance.status}, login to see the details."
+            context= {
+                'factory_owner_name': get_fo_name(instance.factory.factory_owner),
+                'product_name': case.product.name if case.product and case.product.name else "Details in Dashboard",
+                'modify_bid_link' : "",
+                'view_bid_link' : "",
+                'price_per_unit': instance.quote if instance.quote else "N/A",
+                'bid_eta': instance.eta if instance.eta else "N/A",
+                'whatsapp_params': { },
+                'bid_submission_date': instance.created_at if instance.created_at else "N/A",
+                'case_id': case.id,
+                'contact_support_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email'],
+                template_name='fo_bid_live',
+                context=context,
+                users=[instance.factory.factory_owner.user],
+                notification_type='operational'
+            )
+        if instance.status == 'SAMPLE_ORDERED' and instance.tag:
+            context= {
+                'case_name_fo': case.product.name if case.product and case.product.name else "Details in Dashboard",
+                'sample_order_link' : "",
+                'whatsapp_params': { },
+                'case_id': case.id,
+                'am_name': case.am.name if case.am and case.am.name else "Rutuja Fake",
+                'contact_support_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email'],
+                template_name='fo_sample_req',
+                context=context,
+                users=[instance.factory.factory_owner.user],
+                notification_type='operational'
+            )
+        if instance.status == 'accepted' and instance.tag:
+            context= {
+                'case_name_fo': case.product.name if case.product and case.product.name else "Details in Dashboard",
+                'dashboard_link' : "",
+                'whatsapp_params': { },
+                'am_name': case.am.name if case.am and case.am.name else "Rutuja Fake",
+                'contact_support_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email'],
+                template_name='fo_bid_accepted',
+                context=context,
+                users=[instance.factory.factory_owner.user],
+                notification_type='operational'
+            )
+        
+
+    except Exception as e:
+        print(f"[Error in bid_field_changed_notification] {str(e)}")
+
+from django.db.models.signals import m2m_changed
+from django.dispatch import receiver
+from django.utils import timezone
+
+@receiver(m2m_changed, sender=SampleOrder.bids.through)
+def sampleorder_notification(sender, instance, action, reverse, model, pk_set, **kwargs):
+    try:
+        if action != 'post_add':
+            return
+
+        if not instance.payment_layer or instance.payment_layer.status != 'PAID':
+            return
+
+        sample_order = instance
+        case = sample_order.case
+        now = timezone.now()
+
+        context = {
+            'case_id': case.id,
+            'buyer_name': case.brand_owner.name,
+            'sample_order_id': sample_order.id,
+            'total_amount': sample_order.payment_layer.amount,
+            'payment_date': sample_order.payment_layer.created_at,
+            'case_name': case.name or "Your Requirement",
+            'transaction_id': sample_order.payment_layer.order.order_id if sample_order.payment_layer.order else "N/A",
+            'sample_items': [
+                {
+                    'facilty_id': bid.factory.id if bid.factory else "N/A",
+                    'factory_location': bid.factory.address.split(',')[-1].strip()
+                        if bid.factory and bid.factory.address and ',' in bid.factory.address
+                        else "Details in Dashboard",
+                    'quote': str(bid.quote_bo) if bid.quote_bo else "N/A",
+                    'border_color': '#8E55A2'
+                }
+                for bid in sample_order.bids.all()
+            ],
+            'whatsapp_params': {},
+            'shipping_address': sample_order.address if sample_order.address else "N/A",
+            'dashboard_tracking_link': "https://faoud.com/dashboard/sample-orders",
+        }
+
+        # Notify buyer
+        schedule_notification(
+            scheduled_time=now,
+            channels=['email'],
+            template_name='bo_sample_request_rcvd',
+            context=context,
+            users=[case.brand_owner.user],
+            notification_type='operational'
+        )
+
+        # Notify Account Managers
+        if hasattr(case, 'am'):
+            account_manager_users = [am.user for am in case.am.all()]
+            if account_manager_users:
+                message = f"A User has created a sample order, here are the details: {sample_order}"
+                schedule_notification(
+                    scheduled_time=now,
+                    channels=['email'],
+                    template_name='default_body_email',
+                    context={'message': message, 'subject': 'New Sample Order Created'},
+                    users=account_manager_users,
+                    notification_type='operational'
+                )
+                Alert.objects.create(
+                    case=case,
+                    message=f"A User has created a sample order, here are the details: {sample_order}"
+                )
+
+
+    except Exception as e:
+        print(f"[Error in sampleorder_notification] {str(e)}")
+
+
+# --- Helper functions for context ---
+def get_am_name(case):
+    ams = getattr(case, 'am', None)
+    if ams:
+        return ', '.join([am.user.get_full_name() or am.user.username for am in ams.all()])
+    return "Account Manager"
+
+def get_case_name(case):
+    return getattr(case, 'name', 'Your Requirement')
+
+def get_bo_name(bo):
+    return bo.user.get_full_name() or bo.user.username
+
+def get_fo_name(fo):
+    return fo.user.get_full_name() or fo.user.username
+
+# --- SIGNALS FOR EACH TEMPLATE/EVENT ---
+
+# 1. case_registered (already present as schedule_case_notifications)
+# ...existing code...
+
+# 2. case_reviewed (already present as reviewed_case_notification)
+# ...existing code...
+
+# 3. bo_bids_rcvd (already present in bid_field_changed_notification)
+# ...existing code...
+
+# 4. bo_sample_request_rcvd (already present in sampleorder_notification)
+# ...existing code...
+
+# 5. samples_dispatched
+@receiver(post_save, sender=SampleOrderTracking)
+def sample_dispatched_notification(sender, instance, created, **kwargs):
+    # Trigger when sample order is marked as dispatched
+    try:
+        if instance.is_confirmed_by_am == True:  # Adjust status field as per your model
+            now = timezone.now()
+            bid_id = instance.bid.id
+            bid = Bid.objects.get(id=bid_id)
+            tracker = SampleOrderTracking.objects.get(id=instance.id)
+            case = bid.case
+            context = {
+                'name': get_bo_name(case.brand_owner),
+                'facility_id': bid.factory.id if bid.factory else "N/A",
+                'case_name_bo': case.name if case.name else "Your Requirement",
+                'am_name': case.am.name if case.am and case.am.name else "Rutuja Fake",
+                'tracking_link': tracker.tracking_link_am if tracker.tracking_link_am else "N/A",
+                'contack_am_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='samples_dispatched',
+                context=context,
+                users=[case.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in sample_dispatched_notification] {str(e)}")
+
+# 6. share_po
+@receiver(post_save, sender=Case)
+def share_po_notification(sender, instance, created, **kwargs):
+    # Trigger when samples are approved and PO can be shared
+    try:
+        if instance.factory :  # Adjust condition as per your model
+            case = Case.objects.get(id=instance.id)
+            now = timezone.now()
+            context = {
+                'case_name_bo': case.name if case.name else "Your Requirement",
+                'am_name': case.am.name if case.am and case.am.name else "Rutuja Fake",
+                'contact_am_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='share_po',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='marketing'
+            )
+    except Exception as e:
+        print(f"[Error in share_po_notification] {str(e)}")
+
+
+# 8. adv_payment_rcvd
+@receiver(post_save, sender=PaymentLayer)
+def adv_payment_received_notification(sender, instance, created, **kwargs):
+    # Trigger when advance payment is received
+    try:
+        if instance.layer_type == 'ADVANCE' and instance.status == 'PAID':  # Adjust as per your model
+            case = Case.objects.get(id=instance.order.case.id) if instance.order and hasattr(instance.order, 'case') else None
+            now = timezone.now()
+            context = {
+                'name': get_bo_name(instance.brand_owner),
+                'case_name_bo': case.name if case and case.name else "Your Requirement",
+                'am_name': case.am.name if case and case.am and case.am.name else "Rutuja Fake",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='adv_payment_rcvd',
+                context=context,
+                users=[case.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in adv_payment_received_notification] {str(e)}")
+
+# 9. procurement_wip
+@receiver(post_save, sender=RM)
+@receiver(post_save, sender=PM)
+@receiver(post_save, sender=FDA)
+def procurement_wip_notification(sender, instance, created, **kwargs):
+    # Trigger when procurement starts
+    try:
+        case_id = instance.case.id if hasattr(instance, 'case') else None
+        case = Case.objects.get(id=case_id) if case_id else None
+        if hasProcurementStarted(case):  # Adjust as per your model
+            now = timezone.now()
+            context = {
+                'case_name_bo': case.name if case and case.name else "Your Requirement",
+                'am_name': case.am.name if case and case.am and case.am.name else "Rutuja Fake",
+                'whatsapp_params': { },
+                'contact_am_link': "",
+                'tracker_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='procurement_wip',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in procurement_wip_notification] {str(e)}")
+
+
+# 10. production_started
+@receiver(post_save, sender=RM)
+@receiver(post_save, sender=PM)
+@receiver(post_save, sender=FDA)
+def production_started_notification(sender, instance, created, **kwargs):
+    # Trigger when production starts
+    try:
+        case_id = instance.case.id if hasattr(instance, 'case') else None
+        case = Case.objects.get(id=case_id) if case_id else None
+        if hasManufacturingStarted(case):  # Adjust as per your model
+            now = timezone.now()
+            context = {
+                'case_name_bo': case.name if case and case.name else "Your Requirement",
+                'am_name': case.am.name if case and case.am and case.am.name else "Rutuja Fake",
+                'whatsapp_params': { },
+                'contact_am_link': "",
+                'tracker_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='production_started',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in production_started_notification] {str(e)}")
+
+# 12. full_payment_rcvd
+@receiver(post_save, sender=PaymentLayer)
+def full_payment_received_notification(sender, instance, created, **kwargs):
+    # Trigger when full payment is received
+    try:
+         if instance.layer_type == 'FINAL' and instance.status == 'PAID':  # Adjust as per your model
+            case = Case.objects.get(id=instance.order.case.id) if instance.order and hasattr(instance.order, 'case') else None
+            now = timezone.now()
+            context = {
+                'name': case.brand_owner.name if case and hasattr(case, 'brand_owner') else "Brand Owner",
+                'case_name_bo': case.name if case and case.name else "Your Requirement",
+                'am_name': case.am.name if case and case.am and case.am.name else "Rutuja Fake",
+                'tracker_link': "https://faoud.com/dashboard/cases/" + str(case.id) if case else "N/A",
+                'whatsapp_params': {},
+                'contact_am_link': "",
+            }
+            schedule_notification(
+                scheduled_time=now,
+                channels=['email', 'whatsapp'],
+                template_name='full_payment_rcvd',
+                context=context,
+                users=[instance.brand_owner.user],
+                notification_type='operational'
+            )
+    except Exception as e:
+        print(f"[Error in full_payment_received_notification] {str(e)}")

@@ -1,0 +1,11 @@
+Signup Alert
+
+A new {{ role_label }} account has been created on Faoud.
+
+- Role: {{ role_label }}
+- Name: {{ profile_name }}
+- Username: {{ username }}
+- Contact email: {{ contact_email }}
+- Contact phone: {{ contact_phone }}
+- Email verified: {{ email_verified }}
+- Created at: {{ created_at }}

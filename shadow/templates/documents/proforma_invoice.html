@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Proforma Invoice</title>
+    {% load static %}
+
+    <style>
+        body { font-family: Helvetica, sans-serif; font-size: 12px; margin: 30px; }
+        h1 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+        th { background: #f2f2f2; }
+        .totals { text-align: right; }
+    </style>
+</head>
+<body>
+    <img src="/static/images/logo.png" alt="Company Logo" class="logo">
+    <h1>Proforma Invoice</h1>
+    <p><strong>Seller:</strong><br>
+    {{ seller.name }}<br>
+    {{ seller.address }}<br>
+    GSTIN: {{ seller.gstin }}</p>
+
+    <p><strong>Buyer:</strong><br>
+    {{ buyer.name }}<br>
+    {{ buyer.address }}<br>
+    GSTIN: {{ buyer.gstin }}</p>
+
+    <p><strong>Invoice No:</strong> {{ invoice_number }}<br>
+    <strong>Invoice Date:</strong> {{ invoice_date }}</p>
+
+    <table>
+        <tr>
+            <th>Description</th>
+            <th>HSN/SAC</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Line Total</th>
+        </tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.description }}</td>
+            <td>{{ item.hsn }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <p class="totals">
+    Subtotal: {{ subtotal }}<br>
+    CGST ({{ cgst_rate }}%): {{ cgst_amount }}<br>
+    SGST ({{ sgst_rate }}%): {{ sgst_amount }}<br>
+    <strong>Total: {{ total_amount }}</strong><br>
+    </p>
+
+    <p><em>This is a Proforma Invoice for informational purposes only and cannot be used to claim ITC.</em></p>
+</body>
+</html>

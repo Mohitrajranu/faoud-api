@@ -1,0 +1,72 @@
+{% extends "documents/base_email.html" %}
+{% block title %}Onboarding Requirement Alert{% endblock %}
+{% block header %}Onboarding Requirement Alert{% endblock %}
+{% block body %}
+<p>A new onboarding requirement has been captured on Faoud. This email reflects the latest saved details at the time of sending.</p>
+
+{% if requirements_entries_count and requirements_entries_count|add:0 > 1 %}
+<div class="section-title">Requirements History</div>
+<p class="muted">Entries: {{ requirements_entries_count }}</p>
+<ul>
+  {% for entry in requirements_history %}
+    <li>
+      <strong>+ {{ entry.product_name|default:"(No product name)" }}</strong>
+      {% if entry.product_category %} — {{ entry.product_category }}{% endif %}
+      {% if entry.quantity %} — qty {{ entry.quantity }}{% endif %}
+      {% if entry.timeline %} — {{ entry.timeline }}{% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<div class="section-title">Requirement Details</div>
+<ul>
+  <li><strong>Flow type:</strong> {{ flow_type }}</li>
+  <li><strong>Current step:</strong> {{ step }}</li>
+  <li><strong>Product category:</strong> {{ product_category }}</li>
+  <li><strong>Product name:</strong> {{ product_name }}</li>
+  <li><strong>Quantity:</strong> {{ quantity }}</li>
+  <li><strong>Timeline:</strong> {{ timeline }}</li>
+  <li><strong>Budget:</strong> {{ budget }}</li>
+  <li><strong>Requires formulation:</strong> {{ requires_formulation }}</li>
+  <li><strong>Instructions:</strong> {{ instructions }}</li>
+  <li><strong>Selected factory:</strong> {{ selected_factory }}</li>
+  <li><strong>Factory title:</strong> {{ factory_title }}</li>
+  <li><strong>Factory items:</strong> {{ factory_items }}</li>
+  <li><strong>Company name:</strong> {{ company_name }}</li>
+  <li><strong>Location:</strong> {{ location }}</li>
+  <li><strong>Email:</strong> {{ email }}</li>
+  <li><strong>Mobile:</strong> {{ mobile }}</li>
+  <li><strong>Client ID:</strong> {{ client_id }}</li>
+  <li><strong>Origination source:</strong> {{ origination_source }}</li>
+  <li><strong>Source route:</strong> {{ source_route }}</li>
+  <li><strong>Saved at:</strong> {{ onboarding.created_at }}</li>
+</ul>
+
+{% if configurator_answer_rows %}
+<div class="section-title">Launch Configurator</div>
+<ul>
+  {% for answer in configurator_answer_rows %}
+    <li><strong>{{ answer.label }}:</strong> {{ answer.value }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if utm_rows %}
+<div class="section-title">UTM Parameters</div>
+<ul>
+  {% for item in utm_rows %}
+    <li><strong>{{ item.label }}:</strong> {{ item.value }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if attachments %}
+<div class="section-title">Attachments</div>
+<ul>
+{% for attachment in attachments %}
+  <li>{{ attachment.name }}{% if attachment.kind %} ({{ attachment.kind }}){% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
